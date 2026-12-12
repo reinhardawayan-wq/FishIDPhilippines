@@ -45,6 +45,30 @@ jobs:
         with:
           gradle-version: '8.9'
 
+      - name: Align Java and Kotlin versions
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+
+          folder = Path("buildsrc/FishIDPhilippines/app")
+          files = [
+              folder / "build.gradle",
+              folder / "build.gradle.kts"
+          ]
+
+          for file in files:
+              if file.exists():
+                  text = file.read_text()
+                  text = text.replace("VERSION_1_8", "VERSION_17")
+                  text = text.replace('"1.8"', '"17"')
+                  text = text.replace("'1.8'", "'17'")
+                  file.write_text(text)
+                  print("Updated:", file)
+
+          if not any(file.exists() for file in files):
+              raise SystemExit("App Gradle file not found")
+          PY
+          
       - name: Build APK
         run: gradle -p buildsrc/FishIDPhilippines assembleDebug
 
